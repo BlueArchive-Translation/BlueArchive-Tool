@@ -13,3 +13,13 @@ tqdm==4.70.0
 xxhash==4.0.1
 ./PyCriCodecs
 ./crcmanip
+# UnityPy (project-local source in ./UnityPy) runtime dependencies
+lz4
+brotli
+texture2ddecoder>=1.0.5
+etcpak
+astc-encoder-py>=0.1.12
+fmod_toolkit
+fsspec
+attrs
+tpk-ar

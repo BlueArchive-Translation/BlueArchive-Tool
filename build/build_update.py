@@ -91,44 +91,33 @@ class BaseBuilder:
 
         print(f"索引资源名数量: {len(self.asset_index)}。")
 
-        tasks = []
+        tasks = {}
         for root, _, files in os.walk(modified_dir):
             for file_name in files:
                 file_path = str(Path(root) / file_name)
                 asset_name = Path(file_name).stem
-                matches = [
-                    item for item in self.asset_index.get(asset_name, [])
-                    if item.get("source_path")
-                ]
-
+                matches = [item for item in self.asset_index.get(asset_name, []) if item.get("source_path")]
                 if not matches:
                     print(f"[跳过] 未在bundle中找到资源: {asset_name}")
                     continue
-
-                seen_files = set()
-
                 for match in matches:
                     target = match["source_path"]
-
-                    if target and target not in seen_files:
-                        seen_files.add(target)
-                        tasks.append((asset_name, target, match, file_path))
+                    if target:
+                        tasks.setdefault(target, []).append((asset_name, match, file_path))
 
         if not tasks:
             print("没有需要修改的bundle资源。")
             return
 
-        print(f"共 {len(tasks)} 个bundle修改任务，使用 {self.workers} 进程并行处理……")
-
-        bin_path = extractor.bin_path
-
-        work_items = [
-            (bin_path, target, match, asset_name, file_path, True)
-            for asset_name, target, match, file_path in tasks
-        ]
-
-        with multiprocessing.Pool(processes=self.workers) as pool:
+        print(f"共 {sum(len(items) for items in tasks.values())} 项资源修改，涉及 {len(tasks)} 个bundle，使用 {self.workers} 进程并行处理……")
+        work_items = [(target, replacements, True) for target, replacements in tasks.items()]
+        with multiprocessing.Pool(processes=min(self.workers, len(work_items))) as pool:
             results = pool.map(_bundle_replace_worker, work_items)
+        failed = [result for result in results if not result[1]]
+        for target, _, error in failed:
+            print(f"[错误] Bundle 修改失败: {target}: {error}")
+        if failed:
+            raise RuntimeError(f"共有 {len(failed)} 个 Bundle 修改失败")
 
     def modify_sdk_url(self, sdkurl):
         """修改 Android/iOS/Windows 的 SDK 地址。"""

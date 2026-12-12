@@ -360,7 +360,7 @@ class SpinePublisher:
                 return
             bundle_paths = self.download_and_unpack(packs, required, work_root)
             self.log(f"[任务] 分类={self.category}，变更角色={len(target_roles)}，Bundle={len(required)}，提取线程={DEFAULT_WORKERS}")
-            # 工具只初始化一次，再由多个线程并发启动独立 UABEA 子进程。
+            # UnityPy 在每个提取任务中独立加载资源，避免共享可变 Environment。
             self.extractor = BundleExtractor()
 
             common_output = {}

@@ -136,6 +136,8 @@ class Server:
 
         if url_objs:
             raw_script = url_objs[0].read().m_Script
+            if isinstance(raw_script, str):
+                raw_script = raw_script.encode("utf-8", "surrogateescape")
             if self.server in ("JP", "JPPC", "JPiOS"):
                 ciphers = {
                     "ServerInfoDataUrl": "X04YXBFqd3ZpTg9cKmpvdmpOElwnamB2eE4cXDZqc3ZgTg==",

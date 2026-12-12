@@ -21,13 +21,17 @@
 | **Blue-Archive-Asset-Downloader** | [ZM-Kimu/Blue-Archive-Asset-Downloader](https://github.com/ZM-Kimu/Blue-Archive-Asset-Downloader) | MIT |
 | **BlueArchiveLocalizationTools** | [asfu222/BlueArchiveLocalizationTools](https://github.com/asfu222/BlueArchiveLocalizationTools) | MIT |
 | **pycrcmanip** | [rr-/pycrcmanip](https://github.com/rr-/pycrcmanip) | MIT |
-| **UABEA (H9per 版 CLI)** | [H9per/UABEA](https://github.com/H9per/UABEA) | MIT |
+| **UnityPy（项目内 Unity 6000 适配版）** | [K0lb3/UnityPy](https://github.com/K0lb3/UnityPy) | MIT |
 | **PyCriCodecs** | [Youjose/PyCriCodecs](https://github.com/Youjose/PyCriCodecs) | 无 |
 | **Il2CppInspectorRedux** | [LukeFZ/Il2CppInspectorRedux](https://github.com/LukeFZ/Il2CppInspectorRedux) | AGPL-3.0 |
 | **Cpp2IL** | [SamboyCoding/Cpp2IL](https://github.com/SamboyCoding/Cpp2IL) | MIT |
 | **SpineSkeletonDataConverter** | [wang606/SpineSkeletonDataConverter](https://github.com/wang606/SpineSkeletonDataConverter) | PolyForm Noncommercial 1.0.0 |
 
 ---
+
+## Unity 资源解析
+
+Bundle 与 Assets 的扫描、提取和替换统一由项目根目录下的 `UnityPy/` 提供，不再依赖 UABEA CLI。安装项目依赖时，请使用 `pip install -r requirements.txt`。
 
 ## 免责声明
 
