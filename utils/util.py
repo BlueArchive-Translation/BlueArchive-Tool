@@ -713,7 +713,6 @@ class IL2CppDumper(ToolManager):
             bin_path,
             "dump",
             server.lower(),
-            il2cpp_path,
             metadata_path,
             output_path,
             cwd=self.install_dir

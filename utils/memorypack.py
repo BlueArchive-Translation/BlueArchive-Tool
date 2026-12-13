@@ -387,6 +387,9 @@ class MemoryPack:
         if member_count > 249:
             raise MemoryPackError(f"Too many object fields: {member_count}")
 
+        # MemoryPack object header：首字节为成员数量；Reader 也按此格式读取。
+        w.byte(member_count)
+
         try:
             hints = get_type_hints(tp)
         except Exception:
@@ -422,12 +425,15 @@ class MemoryPack:
         obj_fields = fields(tp)
         expected = len(obj_fields)
 
-        if header != expected:
+        # BundlePatchPack 旧版本有 6 个成员；Unity 6000 新增两个 Int64[]，
+        # 只允许该类型按追加字段规则向后兼容，其他类型仍严格校验字段数。
+        legacy_count = 6 if tp.__name__ == "BundlePatchPack" and expected == 8 else None
+        if header != expected and header != legacy_count:
             raise MemoryPackError(
                 f"{tp.__name__}: "
-                f"expected {expected} fields, "
-                f"got {header}, "
-                f"object_offset={start_offset}"
+                f"expected {expected} fields"
+                + (f" or legacy {legacy_count}" if legacy_count is not None else "")
+                + f", got {header}, object_offset={start_offset}"
             )
 
         try:
@@ -440,7 +446,10 @@ class MemoryPack:
 
         values = {}
 
-        for f in obj_fields:
+        for index, f in enumerate(obj_fields):
+            if index >= header:
+                # 旧版 BundlePatchPack 缺少尾部新增字段，使用 dataclass 默认值。
+                continue
             field_type = hints.get(f.name, f.type)
             field_type = cls._resolve_type(field_type)
             values[f.name] = cls._read_value(r, field_type)

@@ -145,6 +145,7 @@ class BundleFile:
     IsPrologue: bool = False
     Crc: int = 0
     IsSplitDownload: bool = False
+    Hash: str = ""
     FileHash: int = 0
     Signature: str = ""
 
@@ -157,6 +158,8 @@ class BundlePatchPack:
     IsPrologue: bool = False
     IsSplitDownload: bool = False
     BundleFiles: list[BundleFile] = field(default_factory=list)
+    EntryOffsets: list[int] = field(default_factory=list)
+    EntryCompressedSizes: list[int] = field(default_factory=list)
 
 
 @dataclass
